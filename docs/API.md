@@ -1,6 +1,6 @@
 # API Design: Job Application Tracker
 
-Plan for the Week 4 endpoints. Only `applications` is covered here. Status history and interviews come in Week 5.
+Reference for the `applications` endpoints, built in Week 4. Status history and interviews come in Week 5.
 
 ## Conventions
 
@@ -169,6 +169,16 @@ Every error returns JSON in this shape:
 
 `errors` is only present for validation problems (400). Other errors return just `message`. Unexpected failures return 500 with a generic message, and the real error is logged on the server, never sent to the client.
 
+### Errors that apply to every endpoint
+
+These are handled centrally, so they don't depend on the route.
+
+| Status | Message | When |
+|---|---|---|
+| 400 | `Request body is not valid JSON` | The body can't be parsed as JSON (for example a missing quote or brace) |
+| 404 | `Route not found` | No endpoint matches the URL, for example `GET /nonsense` |
+| 500 | `Internal server error` | An unexpected failure, such as the database being down |
+
 ## Status codes used
 
 | Code | Meaning here |
@@ -177,7 +187,7 @@ Every error returns JSON in this shape:
 | 201 | Created |
 | 204 | Success, no body |
 | 400 | The client sent something invalid |
-| 404 | The resource doesn't exist (or isn't yours) |
+| 404 | The resource doesn't exist (or isn't yours), or no route matches |
 | 409 | Conflict with an existing record |
 | 500 | Unexpected server error |
 
@@ -185,10 +195,10 @@ Every error returns JSON in this shape:
 
 - **Always use query parameters** (`$1`, `$2`, ...) with `pool.query`. Never join user input into SQL strings.
 - **Map columns to camelCase** in one helper (e.g. `date_applied` becomes `dateApplied`) so routes never repeat it.
-- **Return dates as `YYYY-MM-DD` strings.** The `pg` driver converts `DATE` columns to JavaScript `Date` objects, which shifts the day in some time zones. Fix it once, either with `to_char(date_applied, 'YYYY-MM-DD')` in SQL or by setting a type parser for dates.
+- **Return dates as `YYYY-MM-DD` strings.** The `pg` driver converts `DATE` columns to JavaScript `Date` objects, which shifts the day in some time zones. This is fixed once in `db.ts` with a type parser, which also converts `BIGINT` ids to numbers.
 - **Map database errors to HTTP errors:** PostgreSQL error code `23505` (unique violation) becomes 409, and `23514` (check violation) becomes 400.
-- **Keep the order of `app.use(express.json())` above the routes.**
-- **Remove `/dev/applications` and `/dev/echo`** once the real endpoints exist.
+- **Keep `app.use(express.json())` above the routes**, and the 404 and error handlers below them.
+- **The temporary `/dev/applications` and `/dev/echo` routes have been removed.** The real endpoints replace them.
 
 ## Build order and progress
 
@@ -197,5 +207,6 @@ Every error returns JSON in this shape:
 - [x] POST `/applications`
 - [x] PATCH `/applications/:id`
 - [x] DELETE `/applications/:id`
+- [x] JSON 404 for unknown routes and a central error handler
 
-For each endpoint: build it, test success and error cases in Postman, save the requests in the collection, then commit.
+Each endpoint was built, tested for success and error cases in Postman (collection in `docs/postman/`), then merged through its own pull request.
