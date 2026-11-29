@@ -3,7 +3,7 @@
 A full-stack web app for tracking job applications, interview stages and
 follow-ups.
 
-**Status:** 🚧 In development (Week 4: building the REST API)
+**Status:** 🚧 In development (Week 4 complete: REST API for applications)
 
 ## Why I'm building this
 Applying for internships means juggling dozens of applications across
@@ -21,6 +21,32 @@ React + TypeScript · Node.js + Express · PostgreSQL
 
 ## Documentation
 See [docs/SCOPE.md](docs/SCOPE.md)
+
+## API
+
+Base URL: `http://localhost:3000`. Full details are in [docs/API.md](docs/API.md).
+
+| Action | Method | Path | Success |
+|---|---|---|---|
+| List (optional `?status=`) | GET | `/applications` | 200 |
+| Get one | GET | `/applications/:id` | 200 |
+| Create | POST | `/applications` | 201 |
+| Update | PATCH | `/applications/:id` | 200 |
+| Delete | DELETE | `/applications/:id` | 204 |
+
+Example:
+
+```bash
+curl -X POST http://localhost:3000/applications \
+  -H "Content-Type: application/json" \
+  -d '{"company": "Canva", "role": "Frontend Intern", "status": "applied"}'
+```
+
+A Postman collection is in [docs/postman/](docs/postman/). Import it and select
+an environment with `baseUrl` set to `http://localhost:3000`.
+
+Errors are always JSON: `400` invalid input, `404` not found, `409` duplicate
+company and role, `500` unexpected error.
 
 ## Running locally
 
