@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { pool } from "../db.js";
 import { getCurrentUserId } from "../currentUser.js";
-import { toApplication } from "../mappers.js";
-import { STATUSES, type ApplicationRow, type Status } from "../types.js";
+import { toApplication, toHistoryEntry } from "../mappers.js";
+import { STATUSES, type ApplicationRow, type StatusHistoryRow, type Status } from "../types.js";
 import { isUniqueViolation } from "../dbErrors.js";
 import { parseId, validateNewApplication, validateApplicationPatch, type ApplicationPatch } from "../validation.js";
 
@@ -56,6 +56,34 @@ applicationsRouter.get("/:id", async (req, res) => {
     return;
   }
   res.json(toApplication(row));
+});
+
+// GET /applications/:id/history
+applicationsRouter.get("/:id/history", async (req, res) => {
+  const id = parseId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ message: "id must be a positive integer" });
+    return;
+  }
+
+  const userId = await getCurrentUserId();
+  const owned = await pool.query(
+    "SELECT 1 FROM applications WHERE id = $1 AND user_id = $2",
+    [id, userId],
+  );
+  if (!owned.rowCount) {
+    res.status(404).json({ message: "Application not found" });
+    return;
+  }
+
+  const history = await pool.query<StatusHistoryRow>(
+    `SELECT id, application_id, from_status, to_status, changed_at, note
+     FROM status_history
+     WHERE application_id = $1
+     ORDER BY changed_at DESC, id DESC`,
+    [id],
+  );
+  res.json(history.rows.map(toHistoryEntry));
 });
 
 // POST /applications

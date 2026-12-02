@@ -1,4 +1,9 @@
-import type { Application, ApplicationRow } from "./types.js";
+import type {
+  Application,
+  ApplicationRow,
+  StatusHistoryEntry,
+  StatusHistoryRow,
+} from "./types.js";
 
 export function toApplication(row: ApplicationRow): Application {
   return {
@@ -14,5 +19,15 @@ export function toApplication(row: ApplicationRow): Application {
     notes: row.notes,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+export function toHistoryEntry(row: StatusHistoryRow): StatusHistoryEntry {
+  return {
+    id: row.id,
+    fromStatus: row.from_status,
+    toStatus: row.to_status,
+    changedAt: row.changed_at.toISOString(),
+    note: row.note,
   };
 }

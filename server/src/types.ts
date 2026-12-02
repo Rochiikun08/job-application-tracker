@@ -36,3 +36,23 @@ export const STATUSES = [
     createdAt: string;
     updatedAt: string;
   }
+
+  // A row exactly as it comes out of PostgreSQL (snake_case)
+export interface StatusHistoryRow {
+  id: number;
+  application_id: number;
+  from_status: Status | null;
+  to_status: Status;
+  changed_at: Date;
+  note: string | null;
+}
+
+// The object your API sends to clients (camelCase)
+export interface StatusHistoryEntry {
+  id: number;
+  fromStatus: Status | null;
+  toStatus: Status;
+  changedAt: string;
+  note: string | null;
+}
+

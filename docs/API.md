@@ -43,7 +43,7 @@ Reference for the `applications` endpoints, built in Week 4. Status history and 
 | Create | POST | `/applications` | 201 |
 | Update | PATCH | `/applications/:id` | 200 |
 | Delete | DELETE | `/applications/:id` | 204 |
-
+| History | GET | `/applications/:id/history` | 200 |
 ---
 
 ## GET `/applications`
@@ -158,6 +158,30 @@ Deletes the application. Its status history and interviews are deleted with it (
 | 404 | No application with that id exists for the current user |
 
 ---
+
+## GET `/applications/:id/history`
+
+Returns the status changes of one application, newest first. History is written by the server only: when an application is created, and whenever its status changes. Clients can't create, edit or delete history entries.
+
+**Success: 200** with an array of entries:
+
+```json
+[
+  { "id": 7, "fromStatus": "applied", "toStatus": "interview",
+    "changedAt": "2026-11-28T03:12:00.000Z", "note": null },
+  { "id": 3, "fromStatus": null, "toStatus": "applied",
+    "changedAt": "2026-11-10T01:23:45.000Z", "note": null }
+]
+```
+
+The first entry of an application has `fromStatus: null`.
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 400 | `:id` isn't a positive integer |
+| 404 | No application with that id exists for the current user |
 
 ## Error response format
 
