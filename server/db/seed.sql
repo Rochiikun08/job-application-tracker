@@ -16,3 +16,11 @@ FROM users u,
 ) AS v(company, role, status, date_applied)
 WHERE u.email = 'dev@example.com'
 ON CONFLICT DO NOTHING;
+
+-- One starting history entry for each seeded application
+INSERT INTO status_history (application_id, from_status, to_status, changed_at)
+SELECT a.id, NULL::text, a.status, a.created_at
+FROM applications a
+JOIN users u ON u.id = a.user_id
+WHERE u.email = 'dev@example.com'
+  AND NOT EXISTS (SELECT 1 FROM status_history h WHERE h.application_id = a.id);
