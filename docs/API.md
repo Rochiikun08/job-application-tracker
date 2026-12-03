@@ -108,6 +108,7 @@ Fields the client shouldn't control (`id`, `userId`, `createdAt`, `updatedAt`) a
 ```
 
 **Success: 201** with the created application object.
+Creating an application also records its first status-history entry (`fromStatus: null`, `toStatus` equal to the new status). Both rows are saved in one database transaction, so either both exist or neither does.
 
 **Errors**
 
@@ -223,6 +224,7 @@ These are handled centrally, so they don't depend on the route.
 - **Map database errors to HTTP errors:** PostgreSQL error code `23505` (unique violation) becomes 409, and `23514` (check violation) becomes 400.
 - **Keep `app.use(express.json())` above the routes**, and the 404 and error handlers below them.
 - **The temporary `/dev/applications` and `/dev/echo` routes have been removed.** The real endpoints replace them.
+- **Writes that touch more than one table use `withTransaction`**, and every query inside it runs on the `client` it provides, never on `pool`.
 
 ## Build order and progress
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { pool } from "../db.js";
+import { pool, withTransaction } from "../db.js";
 import { getCurrentUserId } from "../currentUser.js";
 import { toApplication, toHistoryEntry } from "../mappers.js";
 import { STATUSES, type ApplicationRow, type StatusHistoryRow, type Status } from "../types.js";
@@ -97,17 +97,27 @@ applicationsRouter.post("/", async (req, res) => {
   const userId = await getCurrentUserId();
 
   try {
-    const inserted = await pool.query<ApplicationRow>(
-      `INSERT INTO applications
-         (user_id, company, role, status, job_url, location, source,
-          date_applied, follow_up_on, notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       RETURNING ${COLUMNS}`,
-      [userId, a.company, a.role, a.status, a.jobUrl, a.location,
-       a.source, a.dateApplied, a.followUpOn, a.notes],
-    );
-    const row = inserted.rows[0];
-    if (!row) throw new Error("Insert returned no row");
+    const row = await withTransaction(async (client) => {
+      const inserted = await client.query<ApplicationRow>(
+        `INSERT INTO applications
+           (user_id, company, role, status, job_url, location, source,
+            date_applied, follow_up_on, notes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING ${COLUMNS}`,
+        [userId, a.company, a.role, a.status, a.jobUrl, a.location,
+         a.source, a.dateApplied, a.followUpOn, a.notes],
+      );
+      const created = inserted.rows[0];
+      if (!created) throw new Error("Insert returned no row");
+
+      // The first history entry: there was no previous status
+      await client.query(
+        `INSERT INTO status_history (application_id, from_status, to_status)
+         VALUES ($1, NULL, $2)`,
+        [created.id, created.status],
+      );
+      return created;
+    });
     res.status(201).json(toApplication(row));
   } catch (err) {
     if (isUniqueViolation(err)) {
