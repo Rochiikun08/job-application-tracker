@@ -141,7 +141,7 @@ Updates only the fields that are sent. Anything omitted stays unchanged.
 | 404 | No application with that id exists for the current user |
 | 409 | The change would duplicate another of the user's applications (same company and role) |
 
-**Note for Week 5:** when `status` changes, a row will also be added to `status_history`, in the same database transaction as the update.
+**Status history:** when `status` changes, an entry is added to the application's history (`fromStatus` is the old status, `toStatus` the new one). Updating other fields, or sending the same status again, adds nothing. The update and the history entry are saved in one database transaction, and the row is locked while it runs, so two simultaneous updates can't record the wrong `fromStatus`.
 
 ---
 
