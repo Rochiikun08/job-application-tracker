@@ -112,7 +112,7 @@ applicationsRouter.post("/", async (req, res) => {
 
       // The first history entry: there was no previous status
       await client.query(
-        `INSERT INTO status_history (application_id, from_status, to_status)
+        `INSERT INTO status_history (application_id, from_statuss, to_status)
          VALUES ($1, NULL, $2)`,
         [created.id, created.status],
       );
@@ -160,28 +160,49 @@ applicationsRouter.patch("/:id", async (req, res) => {
 
   // Build "col1 = $1, col2 = $2, ..." from the fields that were sent
   const setClauses: string[] = [];
-  const params: unknown[] = [];
+  const values: unknown[] = [];
   for (const [field, value] of Object.entries(result.value)) {
-    params.push(value);
-    setClauses.push(`${PATCH_COLUMNS[field as keyof ApplicationPatch]} = $${params.length}`);
+    values.push(value);
+    setClauses.push(`${PATCH_COLUMNS[field as keyof ApplicationPatch]} = $${values.length}`);
   }
 
   const userId = await getCurrentUserId();
-  params.push(id);
-  const idPos = params.length;
-  params.push(userId);
-  const userPos = params.length;
 
   try {
-    const updated = await pool.query<ApplicationRow>(
-      `UPDATE applications
-       SET ${setClauses.join(", ")}
-       WHERE id = $${idPos} AND user_id = $${userPos}
-       RETURNING ${COLUMNS}`,
-      params,
-    );
+    const row = await withTransaction(async (client) => {
+      // Lock this row until the transaction ends, and read its status as it is now
+      const current = await client.query<{ status: Status }>(
+        `SELECT status FROM applications
+         WHERE id = $1 AND user_id = $2
+         FOR UPDATE`,
+        [id, userId],
+      );
+      const before = current.rows[0];
+      if (!before) return null;
 
-    const row = updated.rows[0];
+      const idPos = values.length + 1;
+      const userPos = values.length + 2;
+      const updated = await client.query<ApplicationRow>(
+        `UPDATE applications
+         SET ${setClauses.join(", ")}
+         WHERE id = $${idPos} AND user_id = $${userPos}
+         RETURNING ${COLUMNS}`,
+        [...values, id, userId],
+      );
+      const after = updated.rows[0];
+      if (!after) return null;
+
+      // Only a real change of status creates a history entry
+      if (after.status !== before.status) {
+        await client.query(
+          `INSERT INTO status_history (application_id, from_status, to_status)
+           VALUES ($1, $2, $3)`,
+          [after.id, before.status, after.status],
+        );
+      }
+      return after;
+    });
+
     if (!row) {
       res.status(404).json({ message: "Application not found" });
       return;
