@@ -89,10 +89,10 @@ Creates an application.
 
 | Field | Required | Rules |
 |---|---|---|
-| `company` | yes | Non-empty string after trimming |
-| `role` | yes | Non-empty string after trimming |
+| `company` | yes | Non-empty string after trimming, at most 200 characters |
+| `role` | yes | Non-empty string after trimming, at most 200 characters |
 | `status` | no | One of the allowed values. Defaults to `wishlist` |
-| `jobUrl` | no | String, or `null` |
+| `jobUrl` | no | An `http` or `https` URL of at most 2000 characters, or `null` |
 | `location` | no | String, or `null` |
 | `source` | no | String, or `null` (e.g. SEEK, LinkedIn, referral) |
 | `dateApplied` | no | `YYYY-MM-DD`, or `null` |
@@ -184,6 +184,19 @@ The first entry of an application has `fromStatus: null`.
 | 400 | `:id` isn't a positive integer |
 | 404 | No application with that id exists for the current user |
 
+## Input limits
+
+| Field | Maximum length |
+|---|---|
+| `company` | 200 characters |
+| `role` | 200 characters |
+| `location` | 200 characters |
+| `source` | 100 characters |
+| `notes` | 5000 characters |
+| `jobUrl` | 2000 characters, and it must be an `http` or `https` URL |
+
+Text values are trimmed first. Values containing a NUL character are rejected. A request body larger than 50 KB is rejected with `413`.
+
 ## Error response format
 
 Every error returns JSON in this shape:
@@ -202,6 +215,7 @@ These are handled centrally, so they don't depend on the route.
 |---|---|---|
 | 400 | `Request body is not valid JSON` | The body can't be parsed as JSON (for example a missing quote or brace) |
 | 404 | `Route not found` | No endpoint matches the URL, for example `GET /nonsense` |
+| 413 | `Request body is too large` | The request body is bigger than 50 KB |
 | 500 | `Internal server error` | An unexpected failure, such as the database being down |
 
 ## Status codes used
@@ -214,6 +228,7 @@ These are handled centrally, so they don't depend on the route.
 | 400 | The client sent something invalid |
 | 404 | The resource doesn't exist (or isn't yours), or no route matches |
 | 409 | Conflict with an existing record |
+| 413 | The request body is too large |
 | 500 | Unexpected server error |
 
 ## Implementation notes

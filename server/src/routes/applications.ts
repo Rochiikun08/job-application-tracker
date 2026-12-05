@@ -112,7 +112,7 @@ applicationsRouter.post("/", async (req, res) => {
 
       // The first history entry: there was no previous status
       await client.query(
-        `INSERT INTO status_history (application_id, from_statuss, to_status)
+        `INSERT INTO status_history (application_id, from_status, to_status)
          VALUES ($1, NULL, $2)`,
         [created.id, created.status],
       );

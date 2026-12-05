@@ -4,7 +4,7 @@ import { applicationsRouter } from "./routes/applications.js";
 import { errorHandler, notFoundHandler } from "./errorHandlers.js";
 
 export const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "50kb" }));
 
 app.get("/", (_req, res) => {
   res.json({ message: "Job Application Tracker API" });

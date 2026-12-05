@@ -32,6 +32,12 @@ export function errorHandler(
     return;
   }
 
+  // express.json() throws this when the body exceeds the size limit
+  if (e.type === "entity.too.large") {
+    res.status(413).json({ message: "Request body is too large" });
+    return;
+  }
+
   const status =
     typeof e.status === "number" ? e.status :
     typeof e.statusCode === "number" ? e.statusCode : 500;

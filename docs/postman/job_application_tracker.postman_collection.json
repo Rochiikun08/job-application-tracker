@@ -199,48 +199,6 @@
 					"response": []
 				},
 				{
-					"name": "Update: valid change (200)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status is 200\", function () {",
-									"  pm.response.to.have.status(200);",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"status\": \"interview\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/applications/{{lastId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"{{lastId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Delete: existing id (204)",
 					"event": [
 						{
@@ -310,6 +268,58 @@
 							"path": [
 								"applications",
 								"{{lastId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: Valid status applied (201)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Patch Test\", \"role\": \"Intern\", \"status\": \"applied\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: valid http URL (201)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Url Ok {{$timestamp}}\", \"role\": \"Dev\", \"jobUrl\": \"https://www.seek.com.au/job/123\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
 							]
 						}
 					},
@@ -749,6 +759,663 @@
 							"path": [
 								"applications",
 								"5"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: company too long (400)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.variables.set(\"long201\", \"a\".repeat(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"{{long201}}\", \"role\": \"Intern\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: invalid URL text (400)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Url Test\", \"role\": \"Dev\", \"jobUrl\": \"not a url\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: javascript URL (400)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Url Test\", \"role\": \"Dev\", \"jobUrl\": \"javascript:alert(1)\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: ftp URL (400)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Url Test\", \"role\": \"Dev\", \"jobUrl\": \"ftp://example.com/job\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: NUL character (400)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Nul Test\", \"role\": \"Dev\", \"notes\": \"a\\u0000b\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create: notes too long (400)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.variables.set(\"long5001\", \"a\".repeat(5001));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"Long Notes\", \"role\": \"Dev\", \"notes\": \"{{long5001}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update: javascript URL (400)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"jobUrl\": \"javascript:alert(1)\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update: valid URL (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"jobUrl\": \"https://example.com\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update: clear URL (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"jobUrl\": null}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update: company too long (400)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"long201\", \"a\".repeat(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"{{long201}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid application history",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/14/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"14",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid status rejected",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"rejected\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/14",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"14"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "History",
+			"item": [
+				{
+					"name": "Valid History (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/4/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"4",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid History (404)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/9999/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"9999",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History (400)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/abc/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"abc",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: create application (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"  pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"  pm.environment.set(\"historyId\", pm.response.json().id);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"History {{$timestamp}}\", \"role\": \"Intern\", \"status\": \"applied\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: initial entry (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"",
+									"pm.test(\"Exactly one entry\", function () {",
+									"  pm.expect(body.length).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"First entry has no previous status\", function () {",
+									"  pm.expect(body[0].fromStatus).to.eql(null);",
+									"  pm.expect(body[0].toStatus).to.eql(\"applied\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: missing application (404)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/9999/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"9999",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: id abc (400)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/abc/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"abc",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: change status (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"interview\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: after change (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"",
+									"pm.test(\"Two entries\", function () {",
+									"  pm.expect(body.length).to.eql(2);",
+									"});",
+									"",
+									"pm.test(\"Newest entry is applied to interview\", function () {",
+									"  pm.expect(body[0].fromStatus).to.eql(\"applied\");",
+									"  pm.expect(body[0].toStatus).to.eql(\"interview\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: notes only (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"notes\": \"Sent referral\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: still two entries (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
 							]
 						}
 					},
