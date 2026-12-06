@@ -947,6 +947,361 @@
 					"response": []
 				},
 				{
+					"name": "Invalid application history",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/14/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"14",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid status rejected",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"rejected\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/14",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"14"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "History",
+			"item": [
+				{
+					"name": "History: create application (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"  pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"  pm.environment.set(\"historyId\", pm.response.json().id);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"company\": \"History {{$timestamp}}\", \"role\": \"Intern\", \"status\": \"applied\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: initial entry (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"",
+									"pm.test(\"Exactly one entry\", function () {",
+									"  pm.expect(body.length).to.eql(1);",
+									"});",
+									"",
+									"pm.test(\"First entry has no previous status\", function () {",
+									"  pm.expect(body[0].fromStatus).to.eql(null);",
+									"  pm.expect(body[0].toStatus).to.eql(\"applied\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: change status (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"interview\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: after change (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"",
+									"pm.test(\"Two entries\", function () {",
+									"  pm.expect(body.length).to.eql(2);",
+									"});",
+									"",
+									"pm.test(\"Newest entry is applied to interview\", function () {",
+									"  pm.expect(body[0].fromStatus).to.eql(\"applied\");",
+									"  pm.expect(body[0].toStatus).to.eql(\"interview\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: notes only (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"notes\": \"Sent referral\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: still two entries (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: same status again (200)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"interview\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: still two after same status (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Still two entries\", function () {",
+									"  pm.expect(pm.response.json().length).to.eql(2);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"{{historyId}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History: missing application (404)",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/applications/9999/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"applications",
+								"9999",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Update: javascript URL (400)",
 					"request": {
 						"method": "PATCH",
@@ -1068,227 +1423,22 @@
 					"response": []
 				},
 				{
-					"name": "Invalid application history",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/14/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"14",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Invalid status rejected",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"status\": \"rejected\" }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/applications/14",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"14"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "History",
-			"item": [
-				{
-					"name": "Valid History (200)",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/4/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"4",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Invalid History (404)",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/9999/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"9999",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History (400)",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/abc/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"abc",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: create application (201)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status is 201\", function () {",
-									"  pm.response.to.have.status(201);",
-									"});",
-									"",
-									"if (pm.response.code === 201) {",
-									"  pm.environment.set(\"historyId\", pm.response.json().id);",
-									"}"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"company\": \"History {{$timestamp}}\", \"role\": \"Intern\", \"status\": \"applied\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/applications",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: initial entry (200)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status is 200\", function () {",
-									"  pm.response.to.have.status(200);",
-									"});",
-									"",
-									"const body = pm.response.json();",
-									"",
-									"pm.test(\"Exactly one entry\", function () {",
-									"  pm.expect(body.length).to.eql(1);",
-									"});",
-									"",
-									"pm.test(\"First entry has no previous status\", function () {",
-									"  pm.expect(body[0].fromStatus).to.eql(null);",
-									"  pm.expect(body[0].toStatus).to.eql(\"applied\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"{{historyId}}",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: missing application (404)",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/9999/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"9999",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "History: id abc (400)",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
 					"request": {
 						"method": "GET",
 						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
 						"url": {
 							"raw": "{{baseUrl}}/applications/abc/history",
 							"host": [
@@ -1297,124 +1447,6 @@
 							"path": [
 								"applications",
 								"abc",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: change status (200)",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"status\": \"interview\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/applications/{{historyId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"{{historyId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: after change (200)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status is 200\", function () {",
-									"  pm.response.to.have.status(200);",
-									"});",
-									"",
-									"const body = pm.response.json();",
-									"",
-									"pm.test(\"Two entries\", function () {",
-									"  pm.expect(body.length).to.eql(2);",
-									"});",
-									"",
-									"pm.test(\"Newest entry is applied to interview\", function () {",
-									"  pm.expect(body[0].fromStatus).to.eql(\"applied\");",
-									"  pm.expect(body[0].toStatus).to.eql(\"interview\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"{{historyId}}",
-								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: notes only (200)",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"notes\": \"Sent referral\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/applications/{{historyId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"{{historyId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "History: still two entries (200)",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/applications/{{historyId}}/history",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"applications",
-								"{{historyId}}",
 								"history"
 							]
 						}
