@@ -3,7 +3,7 @@
 A full-stack web app for tracking job applications, interview stages and
 follow-ups.
 
-**Status:** 🚧 In development (Week 4 complete: REST API for applications)
+**Status:** 🚧 In development (Week 5 complete: status history, transactions and input validation)
 
 ## Why I'm building this
 Applying for internships means juggling dozens of applications across
@@ -33,6 +33,14 @@ Base URL: `http://localhost:3000`. Full details are in [docs/API.md](docs/API.md
 | Create | POST | `/applications` | 201 |
 | Update | PATCH | `/applications/:id` | 200 |
 | Delete | DELETE | `/applications/:id` | 204 |
+| History | GET | `/applications/:id/history` | 200 |
+
+Every application keeps a **status history**. The server records an entry when
+an application is created and whenever its status changes. The change and its
+history entry are saved in one database transaction, so they can't get out of
+sync. Text fields have length limits, `jobUrl` must be an `http` or `https`
+URL, and request bodies over 50 KB are rejected with `413`. See
+[docs/API.md](docs/API.md) for the details.
 
 Example:
 
