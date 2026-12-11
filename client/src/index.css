@@ -114,3 +114,74 @@ button {
 button:hover {
   border-color: var(--accent);
 }
+
+a {
+  color: var(--accent);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .brand {
+  color: var(--text-h);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header nav a {
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.site-header nav a.active {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 16px 0 24px;
+}
+
+.details dt {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.notes {
+  white-space: pre-wrap;
+}
+
+.history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.history time {
+  margin-left: auto;
+  font-size: 14px;
+}

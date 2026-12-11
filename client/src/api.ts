@@ -1,4 +1,4 @@
-import type { Application } from "./types";
+import type { Application, StatusHistoryEntry } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -33,4 +33,21 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export function getApplications(signal?: AbortSignal): Promise<Application[]> {
   return request<Application[]>("/applications", signal);
+}
+
+export function getApplication(id: number, signal?: AbortSignal): Promise<Application> {
+  return request<Application>(`/applications/${id}`, signal);
+}
+
+export function getHistory(
+  id: number,
+  signal?: AbortSignal,
+): Promise<StatusHistoryEntry[]> {
+  return request<StatusHistoryEntry[]>(`/applications/${id}/history`, signal);
+}
+
+// One place to turn any caught error into a message for the screen
+export function errorMessage(err: unknown): string {
+  if (err instanceof ApiError) return err.message;
+  return "Could not reach the server. Is the API running?";
 }

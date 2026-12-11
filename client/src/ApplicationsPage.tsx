@@ -1,5 +1,6 @@
+import { Link } from "react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { getApplications } from "./api";
+import { errorMessage, getApplications } from "./api";
 import { formatDate } from "./format";
 import StatusBadge from "./StatusBadge";
 import type { Application } from "./types";
@@ -23,11 +24,7 @@ export default function ApplicationsPage() {
       .catch((err: unknown) => {
         // A cancelled request isn't a failure the user needs to see
         if (controller.signal.aborted) return;
-        const message =
-          err instanceof Error && err.name === "ApiError"
-            ? err.message
-            : "Could not reach the server. Is the API running?";
-        setState({ kind: "error", message });
+        setState({ kind: "error", message: errorMessage(err) });
       });
 
     return () => controller.abort();
@@ -65,7 +62,9 @@ export default function ApplicationsPage() {
           <tbody>
             {state.applications.map((a) => (
               <tr key={a.id}>
-                <td>{a.company}</td>
+                <td>
+                  <Link to={`/applications/${a.id}`}>{a.company}</Link>
+                </td>
                 <td>{a.role}</td>
                 <td>
                   <StatusBadge status={a.status} />
