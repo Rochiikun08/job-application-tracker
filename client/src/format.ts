@@ -7,3 +7,21 @@ export function formatDate(value: string | null): string {
   if (!year || !month || !day) return value;
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
+
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" });
+}
+
+// Returns the link only if it's a real http or https URL, otherwise null.
+// This stops "javascript:" style links from ever becoming clickable.
+export function safeHttpUrl(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
