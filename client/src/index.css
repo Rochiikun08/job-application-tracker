@@ -185,3 +185,49 @@ a {
   margin-left: auto;
   font-size: 14px;
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+tbody tr:hover {
+  background: var(--accent-bg);
+}
+
+.site-header {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  th,
+  td {
+    padding: 8px 6px;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+
+  .details dd {
+    margin-bottom: 10px;
+  }
+}

@@ -1,15 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { Link, useParams } from "react-router";
-import { ApiError, errorMessage, getApplication, getHistory } from "./api";
+import { getApplication, getHistory } from "./api";
 import { formatDate, formatDateTime, safeHttpUrl } from "./format";
 import StatusBadge from "./StatusBadge";
-import type { Application, StatusHistoryEntry } from "./types";
-
-type LoadState =
-  | { kind: "loading" }
-  | { kind: "not-found" }
-  | { kind: "error"; message: string }
-  | { kind: "ready"; application: Application; history: StatusHistoryEntry[] };
+import { useFetch } from "./useFetch";
 
 // URL values are user input, so check them like the server does.
 function parseId(value: string | undefined): number | null {
@@ -27,36 +21,12 @@ function BackLink() {
 }
 
 function ApplicationDetail({ id }: { id: number }) {
-  const [state, setState] = useState<LoadState>({ kind: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    // Both requests run at the same time
-    Promise.all([
-      getApplication(id, controller.signal),
-      getHistory(id, controller.signal),
-    ])
-      .then(([application, history]) =>
-        setState({ kind: "ready", application, history }),
-      )
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        if (err instanceof ApiError && err.status === 404) {
-          setState({ kind: "not-found" });
-        } else {
-          setState({ kind: "error", message: errorMessage(err) });
-        }
-      });
-
-    return () => controller.abort();
-  }, [id, attempt]);
-
-  function retry() {
-    setState({ kind: "loading" });
-    setAttempt((n) => n + 1);
-  }
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      Promise.all([getApplication(id, signal), getHistory(id, signal)]),
+    [id],
+  );
+  const { state, retry } = useFetch(load);
 
   if (state.kind === "loading") {
     return (
@@ -67,17 +37,16 @@ function ApplicationDetail({ id }: { id: number }) {
     );
   }
 
-  if (state.kind === "not-found") {
-    return (
-      <section>
-        <BackLink />
-        <h1>Application not found</h1>
-        <p>There's no application with that id.</p>
-      </section>
-    );
-  }
-
   if (state.kind === "error") {
+    if (state.status === 404) {
+      return (
+        <section>
+          <BackLink />
+          <h1>Application not found</h1>
+          <p>There's no application with that id.</p>
+        </section>
+      );
+    }
     return (
       <section>
         <BackLink />
@@ -89,7 +58,7 @@ function ApplicationDetail({ id }: { id: number }) {
     );
   }
 
-  const a = state.application;
+  const [a, history] = state.data;
   const link = safeHttpUrl(a.jobUrl);
 
   return (
@@ -129,7 +98,7 @@ function ApplicationDetail({ id }: { id: number }) {
 
       <h2>Status history</h2>
       <ol className="history">
-        {state.history.map((entry) => (
+        {history.map((entry) => (
           <li key={entry.id}>
             {entry.fromStatus ? (
               <>
@@ -166,7 +135,6 @@ export default function ApplicationDetailPage() {
     );
   }
 
-  // key={parsed} makes React start a fresh component for each id, so the
-  // loading state resets without any extra code.
+  // key={parsed} starts a fresh component for each id
   return <ApplicationDetail key={parsed} id={parsed} />;
 }

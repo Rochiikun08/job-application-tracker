@@ -34,3 +34,18 @@ export interface StatusHistoryEntry {
   changedAt: string;
   note: string | null;
 }
+
+export const STATUS_LABELS: Record<Status, string> = {
+  wishlist: "Wishlist",
+  applied: "Applied",
+  online_assessment: "Online assessment",
+  interview: "Interview",
+  offer: "Offer",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
+};
+
+// Checks that a value from the URL (or anywhere untyped) is a real status
+export function isStatus(value: unknown): value is Status {
+  return typeof value === "string" && (STATUSES as readonly string[]).includes(value);
+}
