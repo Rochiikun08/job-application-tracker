@@ -1,38 +1,37 @@
-import { Link } from "react-router";
-import { useEffect, useState, type ReactNode } from "react";
-import { errorMessage, getApplications } from "./api";
+import { useCallback, type ReactNode } from "react";
+import { Link, useSearchParams } from "react-router";
+import { getApplications } from "./api";
 import { formatDate } from "./format";
 import StatusBadge from "./StatusBadge";
-import type { Application } from "./types";
+import {
+  STATUSES,
+  STATUS_LABELS,
+  isStatus,
+  type Application,
+  type Status,
+} from "./types";
+import { useFetch } from "./useFetch";
 
-// Exactly one of these three is true at any time, so the screen can't be
-// "loading" and "failed" at once.
-type LoadState =
-  | { kind: "loading" }
-  | { kind: "error"; message: string }
-  | { kind: "ready"; applications: Application[] };
+function countByStatus(applications: Application[]): Record<Status, number> {
+  const counts = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<
+    Status,
+    number
+  >;
+  for (const a of applications) counts[a.status] += 1;
+  return counts;
+}
 
 export default function ApplicationsPage() {
-  const [state, setState] = useState<LoadState>({ kind: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const load = useCallback((signal: AbortSignal) => getApplications(signal), []);
+  const { state, retry } = useFetch(load);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawStatus = searchParams.get("status");
+  // An unknown value such as ?status=banana is simply ignored
+  const selected: Status | null = isStatus(rawStatus) ? rawStatus : null;
 
-    getApplications(controller.signal)
-      .then((applications) => setState({ kind: "ready", applications }))
-      .catch((err: unknown) => {
-        // A cancelled request isn't a failure the user needs to see
-        if (controller.signal.aborted) return;
-        setState({ kind: "error", message: errorMessage(err) });
-      });
-
-    return () => controller.abort();
-  }, [attempt]);
-
-  function retry() {
-    setState({ kind: "loading" });
-    setAttempt((n) => n + 1);
+  function choose(next: Status | null) {
+    setSearchParams(next ? { status: next } : {});
   }
 
   let body: ReactNode;
@@ -45,36 +44,61 @@ export default function ApplicationsPage() {
         <button onClick={retry}>Try again</button>
       </div>
     );
-  } else if (state.applications.length === 0) {
-    body = <p>No applications yet.</p>;
   } else {
-    body = (
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Applied</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.applications.map((a) => (
-              <tr key={a.id}>
-                <td>
-                  <Link to={`/applications/${a.id}`}>{a.company}</Link>
-                </td>
-                <td>{a.role}</td>
-                <td>
-                  <StatusBadge status={a.status} />
-                </td>
-                <td>{formatDate(a.dateApplied)}</td>
+    const all = state.data;
+    const counts = countByStatus(all);
+    const visible = selected ? all.filter((a) => a.status === selected) : all;
+
+    let list: ReactNode;
+    if (all.length === 0) {
+      list = <p>No applications yet.</p>;
+    } else if (visible.length === 0) {
+      list = <p>No applications with this status.</p>;
+    } else {
+      list = (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Applied</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {visible.map((a) => (
+                <tr key={a.id}>
+                  <td>
+                    <Link to={`/applications/${a.id}`}>{a.company}</Link>
+                  </td>
+                  <td>{a.role}</td>
+                  <td>
+                    <StatusBadge status={a.status} />
+                  </td>
+                  <td>{formatDate(a.dateApplied)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    body = (
+      <>
+        <div role="group" aria-label="Filter by status" className="filters">
+          <button aria-pressed={selected === null} onClick={() => choose(null)}>
+            All ({all.length})
+          </button>
+          {STATUSES.map((s) => (
+            <button key={s} aria-pressed={selected === s} onClick={() => choose(s)}>
+              {STATUS_LABELS[s]} ({counts[s]})
+            </button>
+          ))}
+        </div>
+        {list}
+      </>
     );
   }
 
