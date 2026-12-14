@@ -3,7 +3,7 @@
 A full-stack web app for tracking job applications, interview stages and
 follow-ups.
 
-**Status:** 🚧 In development (Week 5 complete: status history, transactions and input validation)
+**Status:** 🚧 In development (Week 6 complete: React client with list, detail and routing)
 
 ## Why I'm building this
 Applying for internships means juggling dozens of applications across
@@ -56,18 +56,26 @@ an environment with `baseUrl` set to `http://localhost:3000`.
 Errors are always JSON: `400` invalid input, `404` not found, `409` duplicate
 company and role, `500` unexpected error.
 
+## Client
+
+A React + TypeScript app (built with Vite) in `client/`.
+
+- **Applications list** with a status filter and counts. The selected filter lives in the URL (`/applications?status=applied`), so it survives refresh and the Back button.
+- **Detail page** (`/applications/:id`) showing the application and its status history.
+- Loading, error (with retry) and empty states, a 404 page, and keyboard-friendly navigation.
+
+![Applications list](docs/screenshots/applications-list.png)
+![Application detail](docs/screenshots/application-detail.png)
+
 ## Running locally
 
-1. Create the database and run `server/db/schema.sql`
-2. Optional sample data: run `server/db/seed.sql`
-3. `cd server && cp .env.example .env`, then set your database password
-4. `npm install`
-5. `npm run dev`
-6. Visit http://localhost:3000/health/db
+1. Create the database and run `server/db/schema.sql`, then optionally `server/db/seed.sql`
+2. API: `cd server && cp .env.example .env`, set your database password, then `npm install` and `npm run dev` (http://localhost:3000)
+3. Client: `cd client && cp .env.example .env`, then `npm install` and `npm run dev` (http://localhost:5173)
 
 ## Roadmap
 - [x] Week 1: Project scope and repository setup
-- [ ] Weeks 2–5: Database design, Express API and CRUD endpoints
+- [x] Weeks 2–5: Database design, Express API and CRUD endpoints
 - [ ] Weeks 6–8: React frontend
 - [ ] Weeks 9–12: Authentication, tests and deployment
 
