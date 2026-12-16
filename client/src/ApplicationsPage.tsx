@@ -104,7 +104,12 @@ export default function ApplicationsPage() {
 
   return (
     <section>
-      <h1>Applications</h1>
+      <div className="page-header">
+  <h1>Applications</h1>
+  <Link to="/applications/new" className="button">
+    New application
+  </Link>
+</div>
       {body}
     </section>
   );

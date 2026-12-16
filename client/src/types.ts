@@ -49,3 +49,16 @@ export const STATUS_LABELS: Record<Status, string> = {
 export function isStatus(value: unknown): value is Status {
   return typeof value === "string" && (STATUSES as readonly string[]).includes(value);
 }
+
+// The body sent to POST /applications (and, partly, PATCH)
+export interface ApplicationInput {
+  company: string;
+  role: string;
+  status: Status;
+  jobUrl: string | null;
+  location: string | null;
+  source: string | null;
+  dateApplied: string | null;
+  followUpOn: string | null;
+  notes: string | null;
+}
