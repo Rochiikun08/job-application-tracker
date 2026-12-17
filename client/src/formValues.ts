@@ -1,6 +1,5 @@
 import { safeHttpUrl } from "./format";
-import type { ApplicationInput, Status } from "./types";
-
+import type { Application, ApplicationInput, Status } from "./types";
 // Listed in the order they appear on the page, so "first error" means "topmost"
 export const FIELD_NAMES = [
   "company",
@@ -110,4 +109,35 @@ export function toInput(v: FormValues): ApplicationInput {
     followUpOn: optional(v.followUpOn),
     notes: optional(v.notes),
   };
+}
+
+// The opposite of toInput: turns an Application from the API into form strings
+// (null becomes an empty string, because inputs can't hold null)
+export function toFormValues(a: Application): FormValues {
+  return {
+    company: a.company,
+    role: a.role,
+    status: a.status,
+    jobUrl: a.jobUrl ?? "",
+    location: a.location ?? "",
+    source: a.source ?? "",
+    dateApplied: a.dateApplied ?? "",
+    followUpOn: a.followUpOn ?? "",
+    notes: a.notes ?? "",
+  };
+}
+
+// Returns only the fields whose values differ. An empty result means
+// "nothing to save".
+export function diffInput(
+  original: ApplicationInput,
+  next: ApplicationInput,
+): Partial<ApplicationInput> {
+  const changes: Partial<ApplicationInput> = {};
+  for (const key of FIELD_NAMES) {
+    if (original[key] !== next[key]) {
+      Object.assign(changes, { [key]: next[key] });
+    }
+  }
+  return changes;
 }

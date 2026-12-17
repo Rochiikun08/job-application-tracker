@@ -5,12 +5,7 @@ import { formatDate, formatDateTime, safeHttpUrl } from "./format";
 import StatusBadge from "./StatusBadge";
 import { useFetch } from "./useFetch";
 
-// URL values are user input, so check them like the server does.
-function parseId(value: string | undefined): number | null {
-  if (!value || !/^\d+$/.test(value)) return null;
-  const id = Number(value);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
+import { parseId } from "./ids";
 
 function BackLink() {
   return (
@@ -64,8 +59,13 @@ function ApplicationDetail({ id }: { id: number }) {
   return (
     <section>
       <BackLink />
-      <h1>{a.company}</h1>
-      <p>{a.role}</p>
+      <div className="page-header">
+  <h1>{a.company}</h1>
+  <Link to={`/applications/${a.id}/edit`} className="button">
+    Edit
+  </Link>
+</div>
+<p>{a.role}</p>
 
       <dl className="details">
         <dt>Status</dt>
