@@ -4,6 +4,7 @@ import ApplicationsPage from "./ApplicationsPage";
 import Layout from "./Layout";
 import NotFoundPage from "./NotFoundPage";
 import NewApplicationPage from "./NewApplicationPage";
+import EditApplicationPage from "./EditApplicationPage";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
+        <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
       </Route>
     </Routes>
   );
