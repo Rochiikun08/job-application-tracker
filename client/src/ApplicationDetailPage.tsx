@@ -4,7 +4,7 @@ import { getApplication, getHistory } from "./api";
 import { formatDate, formatDateTime, safeHttpUrl } from "./format";
 import StatusBadge from "./StatusBadge";
 import { useFetch } from "./useFetch";
-
+import DeleteApplicationButton from "./DeleteApplicationButton";
 import { parseId } from "./ids";
 
 function BackLink() {
@@ -61,9 +61,12 @@ function ApplicationDetail({ id }: { id: number }) {
       <BackLink />
       <div className="page-header">
   <h1>{a.company}</h1>
-  <Link to={`/applications/${a.id}/edit`} className="button">
-    Edit
-  </Link>
+  <div className="actions">
+    <Link to={`/applications/${a.id}/edit`} className="button">
+      Edit
+    </Link>
+    <DeleteApplicationButton id={a.id} company={a.company} />
+  </div>
 </div>
 <p>{a.role}</p>
 
