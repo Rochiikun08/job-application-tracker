@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError, errorMessage } from "./api";
 import {
@@ -93,6 +93,20 @@ export default function ApplicationForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // True once the user has changed anything from what the form started with
+  const dirty = JSON.stringify(values) !== JSON.stringify(initialValues);
+
+  // Ask the browser to confirm before the tab is closed or reloaded with
+  // unsaved edits. (Moving between pages inside the app isn't covered.)
+  useEffect(() => {
+    if (!dirty || submitting) return undefined;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, submitting]);
 
   function setField(name: TextFieldName, value: string) {
     setValues((v) => ({ ...v, [name]: value }));

@@ -6,6 +6,8 @@ import StatusBadge from "./StatusBadge";
 import { useFetch } from "./useFetch";
 import DeleteApplicationButton from "./DeleteApplicationButton";
 import { parseId } from "./ids";
+import FlashMessage from "./FlashMessage";
+import { useDocumentTitle } from "./useDocumentTitle";
 
 function BackLink() {
   return (
@@ -22,6 +24,9 @@ function ApplicationDetail({ id }: { id: number }) {
     [id],
   );
   const { state, retry } = useFetch(load);
+  useDocumentTitle(
+    state.kind === "ready" ? state.data[0].company : "Application",
+  );
 
   if (state.kind === "loading") {
     return (
@@ -59,16 +64,17 @@ function ApplicationDetail({ id }: { id: number }) {
   return (
     <section>
       <BackLink />
+      <FlashMessage />
       <div className="page-header">
-  <h1>{a.company}</h1>
-  <div className="actions">
-    <Link to={`/applications/${a.id}/edit`} className="button">
-      Edit
-    </Link>
-    <DeleteApplicationButton id={a.id} company={a.company} />
-  </div>
-</div>
-<p>{a.role}</p>
+        <h1>{a.company}</h1>
+        <div className="actions">
+          <Link to={`/applications/${a.id}/edit`} className="button">
+            Edit
+          </Link>
+          <DeleteApplicationButton id={a.id} company={a.company} />
+        </div>
+      </div>
+      <p>{a.role}</p>
 
       <dl className="details">
         <dt>Status</dt>
