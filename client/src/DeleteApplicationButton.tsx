@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ApiError, deleteApplication, errorMessage } from "./api";
+import { flashState } from "./flash";
 
 interface Props {
   id: number;
@@ -28,12 +29,14 @@ export default function DeleteApplicationButton({ id, company }: Props) {
     setError(null);
     try {
       await deleteApplication(id);
-      navigate("/applications");
+      navigate("/applications", { state: flashState("Application deleted.") });
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         // It's already gone (deleted in another tab, say), which is what the
         // user wanted anyway.
-        navigate("/applications");
+        navigate("/applications", {
+          state: flashState("That application was already deleted."),
+        });
         return;
       }
       // Keep the dialog open and show what went wrong

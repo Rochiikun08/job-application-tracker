@@ -3,8 +3,8 @@
   --text-h: #08060d;
   --bg: #fff;
   --border: #e5e4e7;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent: #9b2de6;
+  --accent-bg: rgba(155, 45, 230, 0.1);
 
   font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
@@ -358,4 +358,21 @@ button.danger {
 
 .dialog .form-actions {
   margin-top: 16px;
+}
+
+.flash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #16a34a;
+  border-radius: 6px;
+}
+
+.flash button {
+  padding: 0 8px;
+  font-size: 18px;
+  line-height: 1.4;
 }

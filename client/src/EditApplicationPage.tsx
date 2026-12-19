@@ -5,6 +5,8 @@ import { getApplication, updateApplication } from "./api";
 import { diffInput, toFormValues, toInput } from "./formValues";
 import { parseId } from "./ids";
 import { useFetch } from "./useFetch";
+import { flashState } from "./flash";
+import { useDocumentTitle } from "./useDocumentTitle";
 
 function EditApplication({ id }: { id: number }) {
   const navigate = useNavigate();
@@ -13,6 +15,9 @@ function EditApplication({ id }: { id: number }) {
     [id],
   );
   const { state, retry } = useFetch(load);
+  useDocumentTitle(
+    state.kind === "ready" ? `Edit ${state.data.company}` : "Edit application",
+  );
   const backTo = `/applications/${id}`;
 
   if (state.kind === "loading") {
@@ -66,10 +71,12 @@ function EditApplication({ id }: { id: number }) {
         onSubmit={async (input) => {
           const changes = diffInput(original, input);
           // Your API rejects an empty PATCH, so don't send one
-          if (Object.keys(changes).length > 0) {
-            await updateApplication(id, changes);
+          if (Object.keys(changes).length === 0) {
+            navigate(backTo, { state: flashState("No changes to save.") });
+            return;
           }
-          navigate(backTo);
+          await updateApplication(id, changes);
+          navigate(backTo, { state: flashState("Changes saved.") });
         }}
       />
     </section>

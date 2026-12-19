@@ -11,6 +11,8 @@ import {
   type Status,
 } from "./types";
 import { useFetch } from "./useFetch";
+import FlashMessage from "./FlashMessage";
+import { useDocumentTitle } from "./useDocumentTitle";
 
 function countByStatus(applications: Application[]): Record<Status, number> {
   const counts = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<
@@ -102,14 +104,17 @@ export default function ApplicationsPage() {
     );
   }
 
+  useDocumentTitle("Applications");
+
   return (
     <section>
       <div className="page-header">
-  <h1>Applications</h1>
-  <Link to="/applications/new" className="button">
-    New application
-  </Link>
-</div>
+        <h1>Applications</h1>
+        <Link to="/applications/new" className="button">
+          New application
+        </Link>
+      </div>
+      <FlashMessage />
       {body}
     </section>
   );
