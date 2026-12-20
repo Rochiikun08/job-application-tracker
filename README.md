@@ -3,7 +3,7 @@
 A full-stack web app for tracking job applications, interview stages and
 follow-ups.
 
-**Status:** 🚧 In development (Week 6 complete: React client with list, detail and routing)
+**Status:** 🚧 API and client (list, detail, create, edit, delete) are done. Authentication is next.
 
 ## Why I'm building this
 Applying for internships means juggling dozens of applications across
@@ -58,14 +58,31 @@ company and role, `500` unexpected error.
 
 ## Client
 
-A React + TypeScript app (built with Vite) in `client/`.
+React + TypeScript (Vite) single-page app.
 
-- **Applications list** with a status filter and counts. The selected filter lives in the URL (`/applications?status=applied`), so it survives refresh and the Back button.
-- **Detail page** (`/applications/:id`) showing the application and its status history.
-- Loading, error (with retry) and empty states, a 404 page, and keyboard-friendly navigation.
+### Run it
+cd client
+cp .env.example .env     # set VITE_API_URL to your API address
+npm install
+npm run dev
 
+### Features
+- List with status filter (kept in the URL)
+- Detail page with status history
+- Create and edit forms with browser and server validation
+- Delete with a confirmation dialog
+- Success messages, page titles, and an unsaved-changes warning
+
+### Screenshots
 ![Applications list](docs/screenshots/applications-list.png)
 ![Application detail](docs/screenshots/application-detail.png)
+![Validation errors](docs/screenshots/new-application-errors.png)
+![Edit form](docs/screenshots/edit-application.png)
+![Delete dialog](docs/screenshots/delete-dialog.png)
+
+### Known limitations
+- No login yet; a hardcoded dev user is used (authentication is planned)
+- The unsaved-changes warning covers closing or reloading the tab, not in-app navigation
 
 ## Running locally
 
