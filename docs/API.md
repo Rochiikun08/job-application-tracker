@@ -1,6 +1,6 @@
 # API Design: Job Application Tracker
 
-Reference for the `applications` endpoints, built in Week 4. Status history and interviews come in Week 5.
+Reference for the `applications` endpoints, built in Week 4, and the `auth` endpoints, which start in Week 9. Status history and interviews came in Week 5.
 
 ## Conventions
 
@@ -44,6 +44,44 @@ Reference for the `applications` endpoints, built in Week 4. Status history and 
 | Update | PATCH | `/applications/:id` | 200 |
 | Delete | DELETE | `/applications/:id` | 204 |
 | History | GET | `/applications/:id/history` | 200 |
+| Register | POST | `/auth/register` | 201 |
+
+---
+
+## POST `/auth/register`
+
+Creates an account. Login and sessions come next, so for now this only stores the new user.
+
+**Body**
+
+| Field | Required | Rules |
+|---|---|---|
+| `email` | yes | A valid-looking email address, at most 254 characters. It is trimmed and lower-cased, so `Me@Example.com` and `me@example.com` are the same account |
+| `password` | yes | At least 8 characters and at most 72 bytes. It is not trimmed, and it can't contain a NUL character |
+
+The 72-byte limit exists because bcrypt ignores everything after the first 72 bytes. Characters outside plain English text use more than one byte each, so the limit is in bytes.
+
+**Example request**
+
+```json
+{ "email": "me@example.com", "password": "correct horse" }
+```
+
+**Success: 201** with only the new user's id and email:
+
+```json
+{ "id": 2, "email": "me@example.com" }
+```
+
+The password is stored only as a bcrypt hash (cost 12). The password and the hash are never returned and never logged.
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 400 | `email` or `password` is missing, the wrong type, too short or too long, or the email isn't valid. The body is not a JSON object, or isn't valid JSON |
+| 409 | An account with this email already exists |
+
 ---
 
 ## GET `/applications`
@@ -249,5 +287,8 @@ These are handled centrally, so they don't depend on the route.
 - [x] PATCH `/applications/:id`
 - [x] DELETE `/applications/:id`
 - [x] JSON 404 for unknown routes and a central error handler
+- [x] POST `/auth/register`
+- [ ] Login, logout and `GET /auth/me` (Week 9)
+- [ ] Protect `/applications` and replace the dev user (Week 9)
 
 Each endpoint was built, tested for success and error cases in Postman (collection in `docs/postman/`), then merged through its own pull request.

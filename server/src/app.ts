@@ -1,14 +1,13 @@
 import express from "express";
 import { pool } from "./db.js";
 import { applicationsRouter } from "./routes/applications.js";
+import { authRouter } from "./routes/auth.js";
 import { errorHandler, notFoundHandler } from "./errorHandlers.js";
 import cors from "cors";
 
 export const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
-app.use(express.json({ limit: "50kb" }));
-
 app.use(express.json({ limit: "50kb" }));
 
 app.get("/", (_req, res) => {
@@ -29,6 +28,7 @@ app.get("/health/db", async (_req, res) => {
   }
 });
 
+app.use("/auth", authRouter);
 app.use("/applications", applicationsRouter);
 
 // These two must come last, in this order
