@@ -4,11 +4,18 @@ import { applicationsRouter } from "./routes/applications.js";
 import { authRouter } from "./routes/auth.js";
 import { errorHandler, notFoundHandler } from "./errorHandlers.js";
 import cors from "cors";
+import { sessionMiddleware } from "./session.js";
 
 export const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+    credentials: true, // allow the browser to send the session cookie
+  }),
+);
 app.use(express.json({ limit: "50kb" }));
+app.use(sessionMiddleware);
 
 app.get("/", (_req, res) => {
   res.json({ message: "Job Application Tracker API" });
