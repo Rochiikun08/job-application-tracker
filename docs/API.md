@@ -45,6 +45,8 @@ Reference for the `applications` endpoints, built in Week 4, and the `auth` endp
 | Delete | DELETE | `/applications/:id` | 204 |
 | History | GET | `/applications/:id/history` | 200 |
 | Register | POST | `/auth/register` | 201 |
+| Log in | POST | `/auth/login` | 200 |
+| Who am I | GET | `/auth/me` | 200 |
 
 ---
 
@@ -81,6 +83,58 @@ The password is stored only as a bcrypt hash (cost 12). The password and the has
 |---|---|
 | 400 | `email` or `password` is missing, the wrong type, too short or too long, or the email isn't valid. The body is not a JSON object, or isn't valid JSON |
 | 409 | An account with this email already exists |
+
+---
+
+## POST `/auth/login`
+
+Logs a user in. On success the server starts a session and sends a cookie named `sid`. The browser sends that cookie back automatically on later requests, which is how the server knows who is calling.
+
+**Body**
+
+| Field | Required | Rules |
+|---|---|---|
+| `email` | yes | A string. It is trimmed and lower-cased before the lookup |
+| `password` | yes | A non-empty string |
+
+**Example request**
+
+```json
+{ "email": "me@example.com", "password": "correct horse" }
+```
+
+**Success: 200** with the user's id and email, plus a `Set-Cookie` header:
+
+```json
+{ "id": 2, "email": "me@example.com" }
+```
+
+The cookie is `HttpOnly` (scripts on the page can't read it), `SameSite=Lax` (other sites can't make the browser send it), and `Secure` (HTTPS only) in production. A session lasts 7 days. Each login starts a new session id.
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 400 | `email` or `password` is missing or isn't a string, or the body isn't valid JSON |
+| 401 | The email or the password is wrong. The message is always `Invalid email or password`, so it never reveals which one was wrong or whether an account exists |
+
+---
+
+## GET `/auth/me`
+
+Returns the user who is logged in, according to the session cookie. Clients use it to check whether someone is logged in, for example when the page first loads.
+
+**Success: 200**
+
+```json
+{ "id": 2, "email": "me@example.com" }
+```
+
+**Errors**
+
+| Status | When |
+|---|---|
+| 401 | There is no session, it has expired, or the account no longer exists. The message is `Not logged in` |
 
 ---
 
@@ -264,6 +318,7 @@ These are handled centrally, so they don't depend on the route.
 | 201 | Created |
 | 204 | Success, no body |
 | 400 | The client sent something invalid |
+| 401 | Not logged in, or the login details were wrong |
 | 404 | The resource doesn't exist (or isn't yours), or no route matches |
 | 409 | Conflict with an existing record |
 | 413 | The request body is too large |
@@ -288,7 +343,8 @@ These are handled centrally, so they don't depend on the route.
 - [x] DELETE `/applications/:id`
 - [x] JSON 404 for unknown routes and a central error handler
 - [x] POST `/auth/register`
-- [ ] Login, logout and `GET /auth/me` (Week 9)
+- [x] POST `/auth/login` and GET `/auth/me`
+- [ ] Logout (Week 9)
 - [ ] Protect `/applications` and replace the dev user (Week 9)
 
 Each endpoint was built, tested for success and error cases in Postman (collection in `docs/postman/`), then merged through its own pull request.

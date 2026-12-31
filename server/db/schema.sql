@@ -1,7 +1,7 @@
 -- Job Application Tracker: database schema
 -- Development only: the next line wipes existing tables and data on every run.
 -- Remove it once the app holds real data.
-DROP TABLE IF EXISTS interviews, status_history, applications, users CASCADE;
+DROP TABLE IF EXISTS interviews, status_history, applications, users, session CASCADE;
 
 -- ---------------------------------------------------------------
 -- users
@@ -114,3 +114,14 @@ CREATE TRIGGER trg_applications_updated_at
     BEFORE UPDATE ON applications
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
+
+-- ---------------------------------------------------------------
+-- session: login sessions, managed by the connect-pg-simple package.
+-- The browser holds only the random "sid"; the data stays here.
+-- ---------------------------------------------------------------
+CREATE TABLE session (
+    sid    VARCHAR      NOT NULL PRIMARY KEY,
+    sess   JSON         NOT NULL,
+    expire TIMESTAMP(6) NOT NULL
+);
+CREATE INDEX idx_session_expire ON session (expire);
