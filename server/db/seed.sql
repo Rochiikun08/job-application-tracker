@@ -1,7 +1,11 @@
--- Development seed data. Not for production.
+-- Development seed data. Not for production: the sample login below is public.
+-- Sample login:  dev@example.com  /  devpassword123
+
+-- pgcrypto lets SQL create a bcrypt hash, so the sample user can really log in
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 INSERT INTO users (email, password_hash)
-VALUES ('dev@example.com', 'not-a-real-hash')
+VALUES ('dev@example.com', crypt('devpassword123', gen_salt('bf', 12)))
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO applications (user_id, company, role, status, date_applied)

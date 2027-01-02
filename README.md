@@ -4,7 +4,7 @@ A full-stack web app for tracking job applications, interview stages and
 follow-ups.
 
 **Status:** 🚧 Phase 1 is complete: the API and the client (list, detail,
-create, edit, delete) are done. Authentication is next.
+create, edit, delete) are done. Authentication (register, login, sessions) is built on the server. The client login screens are next.
 
 ![Applications list](docs/screenshots/applications-list.png)
 
@@ -58,8 +58,7 @@ psql -U your_user -h localhost -d job_tracker -f server/db/schema.sql
 psql -U your_user -h localhost -d job_tracker -f server/db/seed.sql
 ```
 
-The seed file adds a development user and a few sample applications. Until
-login exists (Phase 2), the API acts as that user, so run the seed file.
+The seed file adds a sample user and a few sample applications. Sample login (local development only): dev@example.com / devpassword123.
 
 ### 3. Configure and start the API
 
@@ -70,7 +69,8 @@ cp .env.example .env
 
 Open `server/.env` and fill in your database connection details (see the
 comments in `.env.example`). Set `CLIENT_ORIGIN` to `http://localhost:5173`.
-Never commit `.env`.
+Never commit `.env`. 
+Also set SESSION_SECRET to a long random value, for example the output of openssl rand -hex 32. The server won't start without it.
 
 ```bash
 npm run dev
@@ -101,7 +101,7 @@ Open http://localhost:5173. You should see the sample applications.
 
 ### Known limitations
 
-- No login yet; a hardcoded development user is used (authentication is planned)
+- The client has no login screens yet, so it can't load data until they're added. The API already requires login.
 - The unsaved-changes warning covers closing or reloading the tab, not
   navigating between pages inside the app
 
@@ -117,6 +117,12 @@ Base URL: `http://localhost:3000`. Full details are in [docs/API.md](docs/API.md
 | Update | PATCH | `/applications/:id` | 200 |
 | Delete | DELETE | `/applications/:id` | 204 |
 | History | GET | `/applications/:id/history` | 200 |
+| Register | POST | `/auth/register` | 201 |
+| Log in | POST | `/auth/login` | 200 |
+| Who am I | GET | `/auth/me` | 200 |
+| Log out | POST | `/auth/logout` | 204 |
+
+All `/applications` endpoints require a logged-in user; without one they return `401`.
 
 Every application keeps a **status history**. The server records an entry when
 an application is created and whenever its status changes. The change and its

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { pool, withTransaction } from "../db.js";
-import { getCurrentUserId } from "../currentUser.js";
+import { userIdOf } from "../requireAuth.js";
 import { toApplication, toHistoryEntry } from "../mappers.js";
 import { STATUSES, type ApplicationRow, type StatusHistoryRow, type Status } from "../types.js";
 import { isUniqueViolation } from "../dbErrors.js";
@@ -23,7 +23,7 @@ applicationsRouter.get("/", async (req, res) => {
     return;
   }
 
-  const userId = await getCurrentUserId();
+  const userId = userIdOf(req);
   const params: unknown[] = [userId];
   let sql = `SELECT ${COLUMNS} FROM applications WHERE user_id = $1`;
   if (status) {
@@ -44,7 +44,7 @@ applicationsRouter.get("/:id", async (req, res) => {
     return;
   }
 
-  const userId = await getCurrentUserId();
+  const userId = userIdOf(req);
   const result = await pool.query<ApplicationRow>(
     `SELECT ${COLUMNS} FROM applications WHERE id = $1 AND user_id = $2`,
     [id, userId],
@@ -66,7 +66,7 @@ applicationsRouter.get("/:id/history", async (req, res) => {
     return;
   }
 
-  const userId = await getCurrentUserId();
+  const userId = userIdOf(req);
   const owned = await pool.query(
     "SELECT 1 FROM applications WHERE id = $1 AND user_id = $2",
     [id, userId],
@@ -94,7 +94,7 @@ applicationsRouter.post("/", async (req, res) => {
     return;
   }
   const a = result.value;
-  const userId = await getCurrentUserId();
+  const userId = userIdOf(req);
 
   try {
     const row = await withTransaction(async (client) => {
@@ -166,7 +166,7 @@ applicationsRouter.patch("/:id", async (req, res) => {
     setClauses.push(`${PATCH_COLUMNS[field as keyof ApplicationPatch]} = $${values.length}`);
   }
 
-  const userId = await getCurrentUserId();
+  const userId = userIdOf(req);
 
   try {
     const row = await withTransaction(async (client) => {
@@ -227,7 +227,7 @@ applicationsRouter.delete("/:id", async (req, res) => {
     return;
   }
 
-  const userId = await getCurrentUserId();
+  const userId = userIdOf(req);
   const result = await pool.query(
     "DELETE FROM applications WHERE id = $1 AND user_id = $2",
     [id, userId],

@@ -1,6 +1,6 @@
 # API Design: Job Application Tracker
 
-Reference for the `applications` endpoints, built in Week 4, and the `auth` endpoints, which start in Week 9. Status history and interviews came in Week 5.
+Reference for the `applications` endpoints, built in Week 4, and the `auth` endpoints, built in Week 9. Status history and interviews came in Week 5.
 
 ## Conventions
 
@@ -9,7 +9,8 @@ Reference for the `applications` endpoints, built in Week 4, and the `auth` endp
 - **Naming:** URLs use plural nouns (`/applications`). The HTTP method says what to do.
 - **JSON fields use `camelCase`**, while database columns use `snake_case`. The API layer maps between them.
 - **Dates** are `YYYY-MM-DD` strings (`dateApplied`, `followUpOn`). **Timestamps** are ISO 8601 strings in UTC (`createdAt`, `updatedAt`).
-- **Current user:** until authentication exists (Week 9), every request acts as the user with email `dev@example.com`. This lookup lives in one place so it can be replaced by the logged-in user later. Applications belonging to other users are treated as if they don't exist (404).
+- **Authentication:** every `/applications` endpoint needs a logged-in user. Log in with `POST /auth/login`; the server sends a session cookie (`sid`) that the client sends back on each request. Without a valid session these endpoints return `401` with `{ "message": "Not logged in" }`. Each user only ever sees their own applications, and applications belonging to other users are treated as if they don't exist (404).
+- **Sample login (local development only):** the seed file creates `dev@example.com` with the password `devpassword123`.
 
 ## Allowed status values
 
@@ -47,6 +48,7 @@ Reference for the `applications` endpoints, built in Week 4, and the `auth` endp
 | Register | POST | `/auth/register` | 201 |
 | Log in | POST | `/auth/login` | 200 |
 | Who am I | GET | `/auth/me` | 200 |
+| Log out | POST | `/auth/logout` | 204 |
 
 ---
 
@@ -135,6 +137,14 @@ Returns the user who is logged in, according to the session cookie. Clients use 
 | Status | When |
 |---|---|
 | 401 | There is no session, it has expired, or the account no longer exists. The message is `Not logged in` |
+
+---
+
+## POST `/auth/logout`
+
+Ends the session. The session is deleted on the server and the `sid` cookie is cleared in the browser, so the old cookie stops working at once. It is safe to call when nobody is logged in.
+
+**Success: 204** with no body.
 
 ---
 
@@ -306,6 +316,7 @@ These are handled centrally, so they don't depend on the route.
 | Status | Message | When |
 |---|---|---|
 | 400 | `Request body is not valid JSON` | The body can't be parsed as JSON (for example a missing quote or brace) |
+| 401 | `Not logged in` | A request to any `/applications` endpoint has no valid session |
 | 404 | `Route not found` | No endpoint matches the URL, for example `GET /nonsense` |
 | 413 | `Request body is too large` | The request body is bigger than 50 KB |
 | 500 | `Internal server error` | An unexpected failure, such as the database being down |
@@ -344,7 +355,8 @@ These are handled centrally, so they don't depend on the route.
 - [x] JSON 404 for unknown routes and a central error handler
 - [x] POST `/auth/register`
 - [x] POST `/auth/login` and GET `/auth/me`
-- [ ] Logout (Week 9)
-- [ ] Protect `/applications` and replace the dev user (Week 9)
+- [x] POST `/auth/logout`
+- [x] Protect `/applications` with `requireAuth` and use the logged-in user
+- [ ] Login and register screens in the client (Week 9)
 
 Each endpoint was built, tested for success and error cases in Postman (collection in `docs/postman/`), then merged through its own pull request.
