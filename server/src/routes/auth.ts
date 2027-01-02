@@ -3,6 +3,7 @@ import { Router, type Request } from "express";
 import { pool } from "../db.js";
 import { isUniqueViolation } from "../dbErrors.js";
 import { validateLogin, validateRegistration } from "../authValidation.js";
+import { SESSION_COOKIE_NAME, sessionCookieOptions } from "../session.js";
 
 export const authRouter = Router();
 
@@ -111,4 +112,18 @@ authRouter.get("/me", async (req, res) => {
     return;
   }
   res.json({ id: user.id, email: user.email });
+});
+
+// POST /auth/logout   ends the session. Safe to call when already logged out.
+authRouter.post("/logout", (req, res, next) => {
+  // Deleting the session row is what really logs the user out
+  req.session.destroy((err) => {
+    if (err) {
+      next(err);
+      return;
+    }
+    // Also tell the browser to forget the cookie
+    res.clearCookie(SESSION_COOKIE_NAME, sessionCookieOptions);
+    res.status(204).end();
+  });
 });

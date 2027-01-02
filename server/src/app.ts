@@ -5,6 +5,7 @@ import { authRouter } from "./routes/auth.js";
 import { errorHandler, notFoundHandler } from "./errorHandlers.js";
 import cors from "cors";
 import { sessionMiddleware } from "./session.js";
+import { requireAuth } from "./requireAuth.js";
 
 export const app = express();
 
@@ -36,7 +37,8 @@ app.get("/health/db", async (_req, res) => {
 });
 
 app.use("/auth", authRouter);
-app.use("/applications", applicationsRouter);
+// Everything under /applications needs a logged-in user
+app.use("/applications", requireAuth, applicationsRouter);
 
 // These two must come last, in this order
 app.use(notFoundHandler);
